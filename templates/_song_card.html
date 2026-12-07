@@ -1,0 +1,65 @@
+<article class="song-card">
+    {% if song.cover %}
+        <img class="cover"
+             src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+             alt="Обложка песни {{ song.title }}">
+    {% else %}
+        <div class="cover cover-empty" aria-label="Обложка не добавлена">♫</div>
+    {% endif %}
+
+    <div class="song-info">
+        {% if song.author.username == admin_username %}
+            <p class="eyebrow">
+                Предложил(а) @{{ song.author.username }}
+                <span class="admin-badge">✦ АДМИН</span>
+            </p>
+        {% else %}
+            <p class="eyebrow">Предложил(а) @{{ song.author.username }}</p>
+        {% endif %}
+
+        <p class="artist-name">{{ song.artist }}</p>
+        <h3>{{ song.title }}</h3>
+
+        {% if song.audio %}
+            <audio class="audio-player" controls preload="metadata">
+                <source src="{{ url_for('static', filename='uploads/' + song.audio) }}">
+                Ваш браузер не поддерживает аудио.
+            </audio>
+        {% else %}
+            <p class="small">Аудиофайл не прикреплён</p>
+        {% endif %}
+
+        {% if song.average_score is not none %}
+            <p class="score">{{ "%.1f"|format(song.average_score) }} <span>/ 10</span></p>
+            <p class="small">Оценок: {{ song.ratings|length }}</p>
+        {% else %}
+            <p class="muted">Пока без оценки</p>
+        {% endif %}
+
+        {% if is_admin and current_user.is_authenticated
+              and song.user_id != current_user.id %}
+            <a class="button secondary"
+               href="{{ url_for('rate_song', song_id=song.id) }}">
+                Оценить и оставить отзыв
+            </a>
+        {% endif %}
+
+        {% if is_admin %}
+            <form method="post"
+                  action="{{ url_for('delete_song', song_id=song.id) }}"
+                  onsubmit="return confirm('Удалить эту песню?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button danger" type="submit">Удалить песню</button>
+            </form>
+        {% endif %}
+
+        {% for rating in song.ratings %}
+            {% if rating.review %}
+                <div class="review">
+                    <strong>Комментарий владельца</strong>
+                    <p>{{ rating.review }}</p>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</article>

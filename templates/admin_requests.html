@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Только для администратора</p>
+    <h1>Заявки на оценку</h1>
+    <p class="lead">
+        Песня попадёт в лидерборд после того, как ты сохранишь оценку.
+        Если отложить её, оставь заявку здесь.
+    </p>
+</section>
+
+<div class="section-head">
+    <h2>Ожидают проверки</h2>
+    <span class="small">{{ songs|length }} заявок</span>
+</div>
+
+{% if songs %}
+<section class="request-list">
+    {% for song in songs %}
+    <article class="request-card">
+        {% if song.cover %}
+            <img class="request-cover"
+                 src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+                 alt="Обложка песни">
+        {% else %}
+            <div class="request-cover mini-cover-empty">♫</div>
+        {% endif %}
+
+        <div class="request-info">
+            <p class="artist-name">{{ song.artist }}</p>
+            <h3>{{ song.title }}</h3>
+            <p>
+                Загрузил(а):
+                <a href="{{ url_for('user_profile', user_id=song.author.id) }}">
+                    @{{ song.author.username }}
+                </a>
+            </p>
+
+            {% if song.audio %}
+                <audio controls preload="metadata" class="audio-player">
+                    <source src="{{ url_for('static', filename='uploads/' + song.audio) }}">
+                </audio>
+            {% endif %}
+
+            {% if song.genius_url %}
+                <a href="{{ song.genius_url }}" target="_blank" rel="noopener">
+                    Открыть текст на Genius
+                </a>
+            {% endif %}
+
+            <a class="button" href="{{ url_for('admin_rate_song', song_id=song.id) }}">
+                Открыть и оценить
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty">
+    <h3>Новых заявок нет ✦</h3>
+    <p>Когда пользователь загрузит песню, она появится здесь.</p>
+</div>
+{% endif %}
+{% endblock %}

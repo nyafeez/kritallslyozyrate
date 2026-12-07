@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">Заявка на оценку</p>
+    <h1 class="form-title">Покажи своё творчество</h1>
+    <p class="muted">Загрузи аудио, обложку и ссылку на текст на Genius.</p>
+
+    <form method="post" enctype="multipart/form-data" id="song-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Ник / имя исполнителя
+            <input name="artist" id="artist" maxlength="120" required>
+        </label>
+
+        <label>Название песни
+            <input name="title" id="title" maxlength="120" required>
+        </label>
+
+        <label>Обложка
+            <input type="file" name="cover" id="cover"
+                   accept=".jpg,.jpeg,.png,.webp">
+            <span class="small">JPG, PNG или WEBP; до 5 МБ.</span>
+        </label>
+
+        <label>Аудиофайл
+            <input type="file" name="audio" id="audio"
+                   accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*">
+            <span class="small">MP3, WAV, OGG, M4A или WEBM; до 30 МБ.</span>
+        </label>
+
+        <label>Текст песни на Genius
+            <input type="url" name="genius_url" id="genius-url"
+                   placeholder="https://genius.com/...-lyrics">
+            <span class="small">Принимается только ссылка на Genius.</span>
+        </label>
+
+        <div class="preview-card" id="preview-card">
+            <p class="eyebrow">Предпросмотр</p>
+            <img id="preview-cover" class="preview-cover" alt="Предпросмотр обложки">
+            <p class="artist-name" id="preview-artist">Исполнитель</p>
+            <h3 id="preview-title">Название песни</h3>
+            <audio id="preview-audio" controls class="audio-player" hidden></audio>
+            <a id="preview-genius" target="_blank" rel="noopener" hidden>Открыть текст на Genius</a>
+        </div>
+
+        <button class="button" type="submit">Отправить заявку</button>
+    </form>
+</section>
+
+<script>
+const artistInput = document.getElementById("artist");
+const titleInput = document.getElementById("title");
+const coverInput = document.getElementById("cover");
+const audioInput = document.getElementById("audio");
+const geniusInput = document.getElementById("genius-url");
+
+artistInput.addEventListener("input", () => {
+    document.getElementById("preview-artist").textContent =
+        artistInput.value || "Исполнитель";
+});
+
+titleInput.addEventListener("input", () => {
+    document.getElementById("preview-title").textContent =
+        titleInput.value || "Название песни";
+});
+
+coverInput.addEventListener("change", () => {
+    const file = coverInput.files[0];
+    if (file) {
+        document.getElementById("preview-cover").src = URL.createObjectURL(file);
+        document.getElementById("preview-cover").hidden = false;
+    }
+});
+
+audioInput.addEventListener("change", () => {
+    const file = audioInput.files[0];
+    const player = document.getElementById("preview-audio");
+    if (file) {
+        player.src = URL.createObjectURL(file);
+        player.hidden = false;
+    }
+});
+
+geniusInput.addEventListener("input", () => {
+    const link = document.getElementById("preview-genius");
+    try {
+        const url = new URL(geniusInput.value);
+        const good = url.protocol === "https:"
+            && ["genius.com", "www.genius.com"].includes(url.hostname)
+            && url.pathname.toLowerCase().includes("lyrics");
+        link.href = good ? url.href : "#";
+        link.hidden = !good;
+    } catch {
+        link.hidden = true;
+    }
+});
+</script>
+{% endblock %}

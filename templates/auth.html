@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-card auth-card">
+    <span class="sparkle sparkle-one">✦</span>
+    <span class="sparkle sparkle-two">✧</span>
+
+    <p class="eyebrow">Музыкальное сообщество</p>
+    <h1 class="form-title">
+        {% if mode == "register" %}Создать профиль{% else %}С возвращением{% endif %}
+    </h1>
+    <p class="muted">Загружай песни и следи за их путём в рейтинге.</p>
+
+    <div class="tabs">
+        <a href="{{ url_for('account', mode='login') }}">Войти</a>
+        <a href="{{ url_for('account', mode='register') }}">Регистрация</a>
+    </div>
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="{{ mode }}">
+
+        <label>Логин
+            <input name="username" maxlength="80" required autocomplete="username">
+        </label>
+
+        <label>Пароль
+            <input name="password" type="password" minlength="8" required
+                   autocomplete="{% if mode == 'register' %}new-password{% else %}current-password{% endif %}">
+        </label>
+
+        <button class="button" type="submit">
+            {% if mode == "register" %}Создать аккаунт ✦{% else %}Войти ♡{% endif %}
+        </button>
+    </form>
+</section>
+{% endblock %}

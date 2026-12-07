@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">Заявка на оценку</p>
+    <p class="artist-name">{{ song.artist }}</p>
+    <h1 class="form-title">{{ song.title }}</h1>
+
+    {% if song.cover %}
+        <img class="rating-cover"
+             src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+             alt="Обложка {{ song.title }}">
+    {% endif %}
+
+    {% if song.audio %}
+        <audio controls preload="metadata" class="audio-player large-player">
+            <source src="{{ url_for('static', filename='uploads/' + song.audio) }}">
+        </audio>
+    {% endif %}
+
+    {% if song.genius_url %}
+        <p><a href="{{ song.genius_url }}" target="_blank" rel="noopener">
+            Открыть текст песни на Genius
+        </a></p>
+    {% endif %}
+
+    <p class="muted">Выставь оценки от 0 до 10 по всем десяти критериям.</p>
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="criteria-grid">
+            {% for criterion in criteria %}
+                {% set i = loop.index0 %}
+                <label>{{ criterion }}
+                    <input type="number" name="score_{{ loop.index }}"
+                           min="0" max="10" step="1" required
+                           value="{% if rating and rating.scores %}{{ rating.scores[i] }}{% endif %}">
+                </label>
+            {% endfor %}
+        </div>
+
+        <h2>Номинации</h2>
+        <p class="muted">Можно выбрать несколько или не выбирать ни одной.</p>
+
+        {% for key, label in nominations.items() %}
+            <label class="check-label">
+                <input type="checkbox" name="{{ key }}"
+                       {% if rating and key in (rating.nominations or []) %}checked{% endif %}>
+                {{ label }}
+            </label>
+        {% endfor %}
+
+        <button class="button" type="submit">
+            Сохранить оценку и отправить в лидерборд
+        </button>
+        <a class="button secondary" href="{{ url_for('admin_requests') }}">
+            Отложить
+        </a>
+    </form>
+</section>
+{% endblock %}

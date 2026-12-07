@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Музыка · настроение · оценки</p>
+    <h1>Кристаллические слёзы слушает ✧</h1>
+    <p class="lead">
+        Предлагай любимые песни, слушай их на сайте
+        и находи музыку, которая попадает прямо в сердце.
+    </p>
+
+    {% if current_user.is_authenticated %}
+        <a class="button" href="{{ url_for('submit_song') }}">＋ Предложить песню</a>
+    {% else %}
+        <a class="button" href="{{ url_for('account') }}">Присоединиться ♡</a>
+    {% endif %}
+</section>
+
+<div class="section-head">
+    <h2>Новые песни</h2>
+    <span class="small">{{ songs|length }} в списке</span>
+</div>
+
+{% if songs %}
+<section class="song-grid">
+    {% for song in songs %}
+    <article class="song-card">
+        {% if song.cover %}
+            <img class="cover"
+                 src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+                 alt="Обложка {{ song.title }}">
+        {% else %}
+            <div class="cover cover-empty">♫</div>
+        {% endif %}
+
+        <div class="song-info">
+            <p class="eyebrow">
+                Предложил(а) @{{ song.author.username }}
+                {% if song.author.username == admin_username %}
+                    <span class="admin-badge">✦ АДМИН</span>
+                {% endif %}
+            </p>
+
+            <p class="artist-name">{{ song.artist }}</p>
+            <h3>{{ song.title }}</h3>
+
+            {% if song.audio %}
+                <audio class="audio-player" controls preload="metadata">
+                    <source src="{{ url_for('static', filename='uploads/' + song.audio) }}">
+                    Браузер не поддерживает аудио.
+                </audio>
+            {% else %}
+                <p class="small">Аудиофайл не прикреплён</p>
+            {% endif %}
+
+            {% if song.average_score is not none %}
+                <p class="score">{{ "%.1f"|format(song.average_score) }} / 10</p>
+                <p class="small">Общий балл: {{ song.total_score }} / 100</p>
+            {% else %}
+                <p class="muted">Пока не оценена</p>
+            {% endif %}
+
+            {% if is_admin and current_user.is_authenticated
+                  and song.user_id != current_user.id %}
+                <a class="button secondary"
+                   href="{{ url_for('rate_song', song_id=song.id) }}">
+                    {% if song.ratings %}Изменить оценку{% else %}Оценить песню{% endif %}
+                </a>
+            {% endif %}
+
+            {% if is_admin %}
+                <form method="post"
+                      action="{{ url_for('delete_song', song_id=song.id) }}"
+                      onsubmit="return confirm('Удалить эту песню?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button danger" type="submit">Удалить песню</button>
+                </form>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty">
+    <h3>Пока здесь тихо ♡</h3>
+    <p>Предложи первую песню.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Профиль исполнителя</p>
+    <h1>
+        {{ profile_user.username }}
+        {% if profile_user.username == admin_username %}
+            <span class="admin-badge">✦ АДМИН</span>
+        {% endif %}
+    </h1>
+    <p class="lead">
+        {% if own_profile %}
+            Твои песни, их оценки и места в топ-100.
+        {% else %}
+            Песни исполнителя и их результаты в лидерборде.
+        {% endif %}
+    </p>
+</section>
+
+{% if own_profile and is_admin %}
+<details class="password-details">
+    <summary>Сменить пароль администратора</summary>
+    <form method="post" action="{{ url_for('change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Текущий пароль
+            <input type="password" name="old_password" required>
+        </label>
+        <label>Новый пароль
+            <input type="password" name="new_password" minlength="12" required>
+        </label>
+        <label>Повтори новый пароль
+            <input type="password" name="confirm_password" minlength="12" required>
+        </label>
+        <button class="button" type="submit">Обновить пароль</button>
+    </form>
+</details>
+{% endif %}
+
+<div class="section-head">
+    <h2>{% if own_profile %}Мои песни{% else %}Песни исполнителя{% endif %}</h2>
+</div>
+
+{% if songs %}
+<section class="profile-song-list">
+    {% for song in songs %}
+    <article class="profile-song">
+        <div>
+            <p class="artist-name">{{ song.artist }}</p>
+            <h3>{{ song.title }}</h3>
+            {% if song.status == "published" and song.rating %}
+                <p class="score">{{ song.total_score }} / 100</p>
+                {% if positions.get(song.id) and positions[song.id] <= 100 %}
+                    <p class="small">Место в топ-100: #{{ positions[song.id] }}</p>
+                {% else %}
+                    <p class="small">Песня пока вне топ-100.</p>
+                {% endif %}
+            {% else %}
+                <span class="status-pending">Ожидает оценки</span>
+            {% endif %}
+        </div>
+
+        {% if song.cover %}
+            <img class="profile-cover"
+                 src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+                 alt="">
+        {% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty">
+    <h3>Пока нет песен</h3>
+    {% if own_profile %}
+        <a class="button" href="{{ url_for('submit_song') }}">Загрузить песню</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

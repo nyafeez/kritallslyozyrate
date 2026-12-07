@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Песни, получившие оценку</p>
+    <h1>Лидерборд ✧</h1>
+    <p class="lead">
+        Нажми на песню, чтобы раскрыть оценки по всем критериям.
+        В топе отображается 100 первых мест.
+    </p>
+</section>
+
+<section class="awards">
+    <h2>Номинации месяца</h2>
+    <div class="award-grid">
+        {% for key, label in nominations.items() %}
+        <article class="award-card">
+            <p class="eyebrow">{{ label }}</p>
+            {% if awards[key] %}
+                {% for song in awards[key] %}
+                    <p><strong>{{ song.artist }}</strong> — {{ song.title }}</p>
+                {% endfor %}
+            {% else %}
+                <p class="muted">Пока не выбрана</p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="section-head">
+    <h2>Все оценённые песни</h2>
+    <span class="small">{{ songs|length }} песен</span>
+</div>
+
+{% if songs %}
+<div class="leaderboard-strip">
+    {% for song in songs %}
+    <details class="leaderboard-item {% if positions[song.id] <= 100 and song.total_score > 90 %}masterpiece{% endif %}">
+        <summary>
+            <span class="rank">
+                {% if positions[song.id] <= 100 %}
+                    #{{ positions[song.id] }}
+                {% else %}
+                    Вне топ-100
+                {% endif %}
+            </span>
+            {% if song.cover %}
+                <img class="mini-cover"
+                     src="{{ url_for('static', filename='uploads/' + song.cover) }}"
+                     alt="">
+            {% else %}
+                <span class="mini-cover mini-cover-empty">♫</span>
+            {% endif %}
+            <span class="item-title">
+                <strong>{{ song.artist }}</strong>
+                <span>{{ song.title }}</span>
+            </span>
+            <span class="item-score">{{ song.total_score }} / 100</span>
+            {% if song.total_score > 90 %}
+                <span class="masterpiece-badge">✦ Реально крутая</span>
+            {% endif %}
+        </summary>
+
+        <div class="item-details">
+            {% if song.audio %}
+                <audio controls preload="metadata" class="audio-player">
+                    <source src="{{ url_for('static', filename='uploads/' + song.audio) }}">
+                </audio>
+            {% endif %}
+
+            <p>
+                Загрузил(а):
+                <a href="{{ url_for('user_profile', user_id=song.author.id) }}">
+                    @{{ song.author.username }}
+                </a>
+            </p>
+
+            {% if song.genius_url %}
+                <p><a href="{{ song.genius_url }}" target="_blank" rel="noopener">
+                    Текст песни на Genius
+                </a></p>
+            {% endif %}
+
+            <h3>Оценки по критериям</h3>
+            <ol class="criteria-list">
+                {% for criterion in criteria %}
+                    <li>
+                        <span>{{ criterion }}</span>
+                        <strong>{{ song.rating.scores[loop.index0] }} / 10</strong>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            {% if is_admin %}
+                <a class="button secondary"
+                   href="{{ url_for('admin_rate_song', song_id=song.id) }}">
+                    Изменить оценку
+                </a>
+                <form method="post"
+                      action="{{ url_for('admin_delete_song', song_id=song.id) }}"
+                      onsubmit="return confirm('Удалить песню из сайта?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button danger" type="submit">Удалить песню</button>
+                </form>
+            {% endif %}
+        </div>
+    </details>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <h3>Лидерборд пока пуст</h3>
+    <p>Песни появятся здесь после оценки администратором.</p>
+</div>
+{% endif %}
+{% endblock %}

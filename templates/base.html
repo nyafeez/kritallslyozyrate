@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff7fa">
+    <title>{{ title }} · Кристаллические слёзы</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="{{ url_for('leaderboard') }}">
+        <span class="brand-mark">✦</span>
+        <span>Кристаллические слёзы<br><small>слушают ваше творчество</small></span>
+    </a>
+
+    <nav class="nav-links">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('submit_song') }}">Загрузить песню</a>
+        {% endif %}
+        <a href="{{ url_for('leaderboard') }}">Лидерборд</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('profile') }}">Профиль</a>
+
+            {% if is_admin %}
+                <a href="{{ url_for('admin_requests') }}">Заявки</a>
+                <span class="admin-badge">✦ АДМИН</span>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="nav-button" type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a class="button button-small" href="{{ url_for('account') }}">
+                Войти / регистрация
+            </a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notice {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <span>Кристаллические слёзы слушает ваше творчество</span>
+    <a href="https://t.me/kristallslyozy" target="_blank" rel="noopener">
+        Telegram: @kristallslyozy
+    </a>
+    <span class="small">lyoshkaslushaet.com</span>
+</footer>
+</body>
+</html>
